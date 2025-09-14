@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drawing Board</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f9;
+  text-align: center;
+}
+canvas {
+  border: 2px solid #555;
+  border-radius: 8px;
+  margin-top: 10px;
+  cursor: crosshair;
+}
+.controls {
+  margin-bottom: 10px;
+}
+button {
+  padding: 6px 12px;
+  margin: 0 5px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #764ba2;
+  color: white;
+  transition: background 0.3s ease;
+}
+button:hover {
+  background: #5a357e;
+}
+</style>
+</head>
+<body>
+<h1>🎨 Drawing Board</h1>
+
+<div class="controls">
+  <label>Color: <input type="color" id="colorPicker" value="#000000"></label>
+  <label>Brush Size: 
+    <input type="range" id="brushSize" min="1" max="20" value="3">
+  </label>
+  <button id="clearBtn">Clear</button>
+  <button id="saveBtn">Save</button>
+  <button id="dashBtn">Toggle Dash</button>
+</div>
+
+<canvas id="canvas" width="800" height="600"></canvas>
+
+<script>
+const canvas = document.querySelector("#canvas");
+const ctx = canvas.getContext("2d");
+let drawing = false;
+let dashed = false;
+
+ctx.lineWidth = 3;
+ctx.strokeStyle = "#000";
+
+canvas.addEventListener("mousedown", (event) => {
+  drawing = true;
+  ctx.beginPath();
+  ctx.moveTo(event.offsetX, event.offsetY);
+});
+
+canvas.addEventListener("mousemove", (event) => {
+  if (!drawing) return;
+  ctx.lineTo(event.offsetX, event.offsetY);
+  ctx.stroke();
+});
+
+canvas.addEventListener("mouseup", () => drawing = false);
+canvas.addEventListener("mouseleave", () => drawing = false);
+
+// Controls
+document.getElementById("colorPicker").addEventListener("input", (e) => {
+  ctx.strokeStyle = e.target.value;
+});
+
+document.getElementById("brushSize").addEventListener("input", (e) => {
+  ctx.lineWidth = e.target.value;
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+});
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.download = "drawing.png";
+  link.href = canvas.toDataURL();
+  link.click();
+});
+
+document.getElementById("dashBtn").addEventListener("click", () => {
+  dashed = !dashed;
+  ctx.setLineDash(dashed ? [10, 5] : []);
+});
+</script>
+</body>
+</html>
